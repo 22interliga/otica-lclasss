@@ -65,7 +65,9 @@
    try{points=C.landmarkSuggestions(faces);}catch{return reject('Olhe de frente para a câmera e tire outra foto.');}
    const f=faces[0],xs=f.map(p=>p.x),ys=f.map(p=>p.y),x=Math.min(...xs),right=Math.max(...xs),y=Math.min(...ys),bottom=Math.max(...ys),fw=right-x,fh=bottom-y;
    if(fw*w<240||(points[1].x-points[0].x)*w<80||fw<.2)return reject('Aproxime a câmera. Mostre o rosto e toda a armação.');
-   if(x<.025||right>.975||y<.015||bottom>.985)return reject('Afaste um pouco a câmera. Não corte o rosto nem a armação.');
+   if(x<.025||right>.975)return reject('Afaste um pouco a câmera. Mostre toda a armação e os dois olhos.');
+   // O topo da cabeça e o queixo não são referências ópticas; a região da armação será conferida manualmente.
+   if(points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<=.025||p.x>=.975||p.y<=.05||p.y>=.95))return reject('Centralize os dois olhos e toda a armação na fotografia.');
    region={x:Math.max(0,x-fw*.18),y:Math.max(0,y-fh*.1),w:Math.min(1,right+fw*.18)-Math.max(0,x-fw*.18),h:Math.min(1,bottom+fh*.1)-Math.max(0,y-fh*.1)};
   }
   // Quality is evaluated on the actual detected face, rather than on background texture.
