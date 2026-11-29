@@ -14,5 +14,16 @@
  document.addEventListener('DOMContentLoaded',syncInstall);
  window.addEventListener('pageshow',syncInstall);
  window.addEventListener('beforeunload',event=>{if(dirty&&!confirmedUpdate&&document.querySelector('#modal-root .modal,#manual-pup-overlay')){event.preventDefault();event.returnValue='';}});
- window.LclassPWA={ajuda};
+ async function atualizarSistema(){
+ if(document.querySelector('#modal-root .modal,#manual-pup-overlay')){showToast('Salve e feche os formulários antes de atualizar.','error');return;}
+ if(!confirm('Salvou o atendimento e fechou outras abas? Atualizar a página não apaga os dados.'))return;
+ try{
+ const reg=registration||await navigator.serviceWorker?.getRegistration();
+ if(reg){await reg.update();if(reg.waiting){confirmedUpdate=true;reg.waiting.postMessage({type:'ATUALIZAR_CONFIRMADO'});return;}if(reg.installing){showToast('Preparando atualização. Aguarde o aviso.','info');return;}}
+ location.reload();
+ }catch(e){showToast('Não foi possível verificar a atualização. Confira a internet e tente novamente.','error');}
+ }
+ function inserirAtualizar(){if(document.getElementById('pwa-refresh-btn'))return;const header=document.getElementById('header');if(!header)return;const b=document.createElement('button');b.id='pwa-refresh-btn';b.className='btn btn-ghost btn-sm';b.textContent='Atualizar sistema';b.title='Verificar atualização e recarregar';b.onclick=atualizarSistema;const anchor=document.getElementById('pwa-install-btn');if(anchor&&header.contains(anchor))anchor.after(b);else header.appendChild(b);}
+ document.addEventListener('DOMContentLoaded',inserirAtualizar);
+ window.LclassPWA={ajuda,atualizarSistema};
 })();
